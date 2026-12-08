@@ -2,8 +2,6 @@
 
 ## Date : 07/12/2026
 
-## Ce qui a été réalisé
-
 ### 1. Installation de l'environnement
 - Installation de PHP 8.6.0 sur Windows (téléchargement manuel + ajout au PATH système)
 
@@ -36,15 +34,6 @@
 
 ## Difficultés rencontrées
 - Installation de PHP : `winget` n'a pas fonctionné, installation manuelle nécessaire
-- Ajout au PATH : nécessitait les droits administrateur
 - Commande `touch` inexistante sur Windows (remplacée par `New-Item`)
-- Retours à la ligne : `\n` ne fonctionne pas toujours sur Windows, utilisation de `PHP_EOL`
 - Oubli de `$this->` devant les propriétés dans la méthode `display()`
-- Confusion entre priorités et états lors des tests
 
-## Compétences acquises
-- Installation et configuration de PHP sur Windows
-- Programmation orientée objet en PHP (classes, constructeur, méthodes, propriétés)
-- Validation des données avec `in_array()` et `trim()`
-- Gestion des exceptions avec `InvalidArgumentException`
-- Utilisation de PowerShell pour le développement
