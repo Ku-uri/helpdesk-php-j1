@@ -1,43 +1,53 @@
-# Helpdesk - Système de gestion de tickets
+# Helpdesk - Gestion des tickets
 
-Application PHP de gestion de tickets pour un service informatique.
-
-## Description
-
-Ce projet permet de gérer des demandes d'assistance (tickets) soumises par des collaborateurs. Chaque ticket contient un identifiant, un titre, une description, une priorité et un état.
+Projet PHP réalisé dans le cadre du TP à l'IPSSI Nice.
+Application de gestion de tickets pour un service informatique (Helpdesk).
 
 ## Structure du projet
 
 ```
 helpdesk/
 ├── src/
-│   └── Ticket.php        # Classe Ticket
+│   ├── Entity/
+│   │   ├── User.php              # Classe abstraite - utilisateur de base
+│   │   ├── Client.php            # Hérite de User - crée des tickets
+│   │   ├── Technician.php        # Hérite de User - résout les tickets
+│   │   ├── Ticket.php            # Ticket de support (implémente NotifiableInterface)
+│   │   ├── Comment.php           # Commentaire sur un ticket (implémente NotifiableInterface)
+│   │   ├── Computer.php          # Ordinateur avec DateTimeImmutable
+│   │   ├── HelpdeskConfig.php    # Constantes de configuration
+│   │   └── EmailValidator.php    # Validation d'email (méthode statique)
+│   ├── Contract/
+│   │   └── NotifiableInterface.php  # Interface pour les objets notifiables
+│   └── examples/
+│       ├── demo_relations.php    # Démo des relations entre objets
+│       └── demo_heritage.php     # Démo de l'héritage
 ├── tests/
-│   └── test-ticket.php   # Tests de la classe Ticket
-├── index.php              # Démonstration principale
-├── README.md
-└── bilan-j1.md
+│   ├── test-ticket.php           # Tests de la classe Ticket
+│   ├── test-ticket-list.php      # Tests avec tableaux de tickets
+│   ├── test-email-validator.php  # Tests de validation d'email
+│   ├── test_relations.php        # Tests des relations (User, Ticket, Comment)
+│   ├── test_heritage.php         # Tests de l'héritage (Client, Technician)
+│   └── test_interface.php        # Tests des interfaces et du polymorphisme
+├── index.php                     # Script principal de démonstration
+└── README.md
 ```
 
-## Fonctionnalités
 
-- Créer un ticket avec un identifiant, titre, description, priorité et état
-- Afficher les informations d'un ticket
-- Modifier le titre d'un ticket (refuse les titres vides)
-- Modifier la priorité d'un ticket (valeurs autorisées : basse, normale, haute, critique)
-- Modifier l'état d'un ticket (valeurs autorisées : ouvert, en_cours, ferme)
-- Fermer un ticket
+## Lancer les tests
+
+php tests/test-ticket.php
+php tests/test-ticket-list.php
+php tests/test-email-validator.php
+php tests/test_relations.php
+php tests/test_heritage.php
+php tests/test_interface.php
+
+## Lancer les démos
+
+php src/examples/demo_relations.php
+php src/examples/demo_heritage.php
 
 ## Prérequis
 
-- PHP 8.6 ou supérieur
-
-## Utilisation
-
-```bash
-php index.php
-```
-
-## Auteur
-
-Noah Ruffin - IPSSI Nice
+- PHP 8.6.0 ou supérieur
