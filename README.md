@@ -20,8 +20,9 @@ helpdesk/
 │   ├── Contract/
 │   │   └── NotifiableInterface.php  # Interface pour les objets notifiables
 │   └── examples/
-│       ├── demo_relations.php    # Démo des relations entre objets
-│       └── demo_heritage.php     # Démo de l'héritage
+│       ├── demo_relations.php       # Démo des relations entre objets
+│       ├── demo_inheritance.php     # Démo de l'héritage (Client, Technician)
+│       └── demo_polymorphism.php    # Démo du polymorphisme (NotifiableInterface)
 ├── tests/
 │   ├── test-ticket.php           # Tests de la classe Ticket
 │   ├── test-ticket-list.php      # Tests avec tableaux de tickets
@@ -46,7 +47,8 @@ php tests/NotificationTest.php
 ## Lancer les démos
 
 php src/examples/demo_relations.php
-php src/examples/demo_heritage.php
+php src/examples/demo_inheritance.php
+php src/examples/demo_polymorphism.php
 
 ## Prérequis
 

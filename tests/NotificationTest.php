@@ -40,7 +40,6 @@ foreach ($items as $item) {
     displayNotification($item);
 }
 
-
 assert(
     $ticket instanceof NotifiableInterface
 );
@@ -48,9 +47,6 @@ assert(
 assert(
     $comment instanceof NotifiableInterface
 );
-
-displayNotification($ticket);
-displayNotification($comment);
 
 assert(is_string($ticket->getNotificationMessage()));
 assert(is_string($comment->getNotificationMessage()));

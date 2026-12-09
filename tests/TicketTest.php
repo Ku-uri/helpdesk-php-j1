@@ -50,4 +50,4 @@ $ticket->addComment($comment1);
 $ticket->addComment($comment2);
 assert(count($ticket->getComments()) === 2);
 
-echo "\n" . "Tous les tests sont passés " . "\n";
+echo "Tous les tests sont passés " . "\n";

@@ -1,22 +1,22 @@
 <?php
-
-require_once __DIR__ . '/../Entity/User.php';
+require_once __DIR__ . '/../Entity/Client.php';
 require_once __DIR__ . '/../Entity/Technician.php';
 require_once __DIR__ . '/../Entity/Ticket.php';
 require_once __DIR__ . '/../Entity/Comment.php';
 
-$user = new User (
+$client = new Client (
     1,
     "Jean",
     "Dupont",
     "jeandupont@gmail.com",
 );
 
-$technicien = new User (
+$technicien = new Technician (
     2,
     "Gabriel",
     "Fauqueux",
-    "gabrielfauqueux@gmail.com"
+    "gabrielfauqueux@gmail.com",
+    "Réseaux"
 );
 
 $ticket = new Ticket (
@@ -25,7 +25,7 @@ $ticket = new Ticket (
     "Mon PC ne démarre plus depuis ce matin", 
     "haute", 
     "ouvert", 
-    $user
+    $client
 );
 
 $ticket->assignTo($technicien);
@@ -33,7 +33,7 @@ $ticket->assignTo($technicien);
 $comment1 = new Comment (
     1,
     "J'ai redémarré plusieurs fois sans succès.", 
-    $user
+    $client
 );
 
 $comment2 = new Comment (
@@ -54,4 +54,3 @@ foreach ($ticket->getComments() as $comment) {
     $comment->display();
     echo "\n";
 }
-
