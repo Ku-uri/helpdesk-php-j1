@@ -2,8 +2,9 @@
 
 require_once __DIR__ . '/User.php';
 require_once __DIR__ . '/Comment.php';
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 
-class Ticket {
+class Ticket implements NotifiableInterface {
     private int $id;
     private string $title;
     private string $description;
@@ -27,6 +28,10 @@ class Ticket {
         $this->priority = $priority;
         $this->status = $status;
         $this->creator = $creator;
+    }
+
+    public function getNotificationMessage (): string {
+        return "Ticket #" . $this->id . " - " . $this->title . " (statut: " . $this->status . ")";
     }
 
     public function addComment(Comment $comment): void {

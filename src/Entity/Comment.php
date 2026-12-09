@@ -1,8 +1,9 @@
 <?php
 
 require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 
-class Comment {
+class Comment implements NotifiableInterface {
     private int $id;
     private string $content;
     private User $creator;
@@ -13,6 +14,10 @@ class Comment {
         $this->content = $content;
         $this->creator = $creator;
         $this->createdAt = new DateTimeImmutable();
+    }
+
+    public function getNotificationMessage(): string {
+        return "Un nouveau commentaire a été ajouté au ticket #" . $this->id;
     }
 
     public function getId(): int {
