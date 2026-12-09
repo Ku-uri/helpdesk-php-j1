@@ -37,18 +37,22 @@ helpdesk/
 
 ## Lancer les tests
 
+```bash
 php tests/test-ticket.php
 php tests/test-ticket-list.php
 php tests/test-email-validator.php
 php tests/TicketTest.php
 php tests/UserTest.php
 php tests/NotificationTest.php
+```
 
 ## Lancer les démos
 
+```bash
 php src/examples/demo_relations.php
 php src/examples/demo_inheritance.php
 php src/examples/demo_polymorphism.php
+```
 
 ## Difficultés rencontrées
 
