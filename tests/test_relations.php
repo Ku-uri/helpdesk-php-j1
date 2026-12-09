@@ -1,5 +1,4 @@
 <?php
-
 require_once __DIR__ . '/../src/Entity/User.php';
 require_once __DIR__ . '/../src/Entity/Technician.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
@@ -30,11 +29,9 @@ $ticket = new Ticket(
 );
 
 assert($ticket->getCreator() === $user);
-echo "Test 1 OK : créateur du ticket correct" . "\n";
 
 $ticket->assignTo($technician);
 assert($ticket->getAssignedTechnician() === $technician);
-echo "Test 2 OK : technicien assigné correct" . "\n";
 
 $comment1 = new Comment(
     1, 
@@ -51,6 +48,5 @@ $comment2 = new Comment(
 $ticket->addComment($comment1);
 $ticket->addComment($comment2);
 assert(count($ticket->getComments()) === 2);
-echo "Test 3 OK : 2 commentaires ajoutés" . "\n";
 
 echo "\n" . "Tous les tests sont passés " . "\n";

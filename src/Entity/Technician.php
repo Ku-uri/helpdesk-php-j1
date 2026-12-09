@@ -6,11 +6,11 @@ class Technician extends User {
     private string $speciality;
 
     public function __construct(
-    int $id,
-    string $firstName,
-    string $lastName,
-    string $email,
-    string $speciality
+        int $id,
+        string $firstName,
+        string $lastName,
+        string $email,
+        string $speciality
     ) {
         parent::__construct($id, $firstName, $lastName, $email);
             $this->speciality = $speciality;
@@ -18,5 +18,9 @@ class Technician extends User {
 
     public function getSpeciality(): string {
         return $this->speciality;
+    }
+
+    public function getRole(): string {
+        return 'Technicien';
     }
 }

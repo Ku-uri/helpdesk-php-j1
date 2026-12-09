@@ -1,6 +1,6 @@
 <?php
 
-class User {
+abstract class User {
     private int $id;
     private string $firstName;
     private string $lastName;
@@ -16,6 +16,8 @@ class User {
         $this->setLastName($lastName);
         $this->setEmail($email);
     }
+
+    abstract public function getRole(): string;
 
     public function getId(): int {
         return $this->id;
@@ -49,6 +51,10 @@ class User {
         $this->lastName = $lastName;
     }
 
+    public function getDisplayName(): string {
+        return $this->getFullName();
+    }
+
     public function setEmail(string $email): void {
         $email = trim($email);
 
@@ -59,5 +65,9 @@ class User {
         }
 
         $this->email = $email;
+    }
+
+    public function getEmail (): string {
+        return $this->email;
     }
 }
