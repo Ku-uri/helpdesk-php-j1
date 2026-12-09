@@ -26,9 +26,9 @@ helpdesk/
 │   ├── test-ticket.php           # Tests de la classe Ticket
 │   ├── test-ticket-list.php      # Tests avec tableaux de tickets
 │   ├── test-email-validator.php  # Tests de validation d'email
-│   ├── test_relations.php        # Tests des relations (User, Ticket, Comment)
-│   ├── test_heritage.php         # Tests de l'héritage (Client, Technician)
-│   └── test_interface.php        # Tests des interfaces et du polymorphisme
+│   ├── TicketTest.php             # Tests des relations (User, Ticket, Comment)
+│   ├── UserTest.php              # Tests de l'héritage (Client, Technician)
+│   └── NotificationTest.php      # Tests des interfaces et du polymorphisme
 ├── index.php                     # Script principal de démonstration
 └── README.md
 ```
@@ -39,9 +39,9 @@ helpdesk/
 php tests/test-ticket.php
 php tests/test-ticket-list.php
 php tests/test-email-validator.php
-php tests/test_relations.php
-php tests/test_heritage.php
-php tests/test_interface.php
+php tests/TicketTest.php
+php tests/UserTest.php
+php tests/NotificationTest.php
 
 ## Lancer les démos
 
