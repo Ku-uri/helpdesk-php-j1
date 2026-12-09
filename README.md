@@ -50,6 +50,22 @@ php src/examples/demo_relations.php
 php src/examples/demo_inheritance.php
 php src/examples/demo_polymorphism.php
 
+## Difficultés rencontrées
+
+- Chemins des require_once : après la réorganisation en src/Entity/, les chemins relatifs avec __DIR__ devaient être adaptés selon l'emplacement du fichier (tests/ vs src/examples/)
+- Passage de User en classe abstraite : tous les fichiers qui faisaient new User(...) ont dû être modifiés pour utiliser new Client(...) à la place
+- Propriétés héritées : comprendre que Client n'a pas besoin de redéclarer les propriétés de User (elles sont héritées via protected)
+- Différence entre abstract et implements : la déclaration abstract va dans la classe parente, l'implémentation concrète dans les classes enfants
+- Signature des méthodes d'interface : la méthode implémentée doit avoir exactement le même nom et le même type de retour que dans l'interface
+
+## Choix de conception
+
+- User est une classe abstraite car on ne crée jamais un "utilisateur générique", seulement des Client ou des Technician
+- Les propriétés de User sont en protected (et non private) pour être accessibles dans les classes enfants
+- NotifiableInterface permet de traiter Ticket et Comment de la même façon grâce au polymorphisme
+- Les tests (assert) sont séparés des démos (echo) : les tests vérifient automatiquement, les démos montrent visuellement
+- Validation des données dans les setters (trim, vérification de chaîne vide) pour garantir l'intégrité des données
+
 ## Prérequis
 
 - PHP 8.6.0 ou supérieur
