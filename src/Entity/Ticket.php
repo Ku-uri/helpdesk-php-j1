@@ -1,11 +1,17 @@
 <?php
 
+require_once __DIR__ . '/User.php';
+require_once __DIR__ . '/Comment.php';
+
 class Ticket {
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
+    private User $creator;
+    private ?User $assignedTechnician = null;
+    private array $comments = [];
 
     public function __construct(
         int $id,
@@ -13,12 +19,38 @@ class Ticket {
         string $description,
         string $priority,
         string $status,
+        User $creator,
     ) {
         $this->id = $id;
         $this->title = $title;
         $this->description = $description;
         $this->priority = $priority;
         $this->status = $status;
+        $this->creator = $creator;
+    }
+
+    public function addComment(Comment $comment): void {
+        $this->comments[] = $comment;
+    }
+
+    public function getComments(): array {
+        return $this->comments;
+    }
+
+    public function assignTo(User $technician): void {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function getAssignedTechnician(): ?User {
+        return $this->assignedTechnician;
+    }
+
+    public function unassign(): void {
+        $this->assignedTechnician = null;
+    }
+
+    public function getCreator(): User {
+        return $this->creator;
     }
 
     public function getTicket(): string {
