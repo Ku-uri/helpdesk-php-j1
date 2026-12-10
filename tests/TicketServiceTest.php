@@ -36,8 +36,8 @@ assert(count($service->getAllTickets()) === 0);
 try {
     $service->getTicket(99);
     echo "ERREUR : le ticket 99 n'aurait pas dû être trouvé" . "\n";
-} catch (TicketNotFoundException $e) {
-    echo "OK : " . $e->getMessage() . "\n";
+} catch (TicketNotFoundException $exception) {
+    echo "OK : " . $exception->getMessage() . "\n";
 }
 
 echo "Tous les tests du service sont passés" . "\n";
