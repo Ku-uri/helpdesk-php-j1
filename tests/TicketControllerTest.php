@@ -51,7 +51,7 @@ assert($nouveau->getStatus() === "ouvert");
 assert(count($controller->index()) === 3);
 
 $ferme = $controller->close(3);
-assert($ferme->getStatus() === "closed");
+assert($ferme->getStatus() === "ferme");
 
 assert($controller->close(3) === null);                                 
 assert($controller->create(4, "", "Une description", "basse", $client) === null); 

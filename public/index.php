@@ -1,44 +1,69 @@
 <?php
 
-use App\Entities\Ticket;
+require __DIR__ . '/../vendor/autoload.php';
 
-$ticket1 = new Ticket(
+use App\Entities\Client;
+use App\Repositories\InMemoryTicketRepository;
+use App\Services\TicketService;
+use App\Controllers\TicketController;
+
+$repository = new InMemoryTicketRepository();
+$service = new TicketService($repository);
+$controller = new TicketController($service);
+
+function afficherListe(array $tickets): void {
+    foreach ($tickets as $ticket) {
+        echo "#" . $ticket->getId() . " - " . $ticket->getTitle() . " (" . $ticket->getStatus() . ")" . "\n";
+    }
+}
+
+$client = new Client(
     1, 
-    "Ordinateur ne démarre plus", 
-    "Mon ordinateur ne démarre plus", 
+    "Noah", 
+    "Ruffin", 
+    "noah@mail.com"
+);
+echo "1. Demandeur créé : " . $client->getFullName() . "\n\n";
+
+$controller->create(
+    1, 
+    "Écran noir au démarrage", 
+    "L'écran reste noir quand j'allume le PC", 
     "haute", 
-    "ouvert"
+    $client
 );
+echo "2. Premier ticket créé" . "\n";
 
-$ticket2 = new Ticket(
+$controller->create(
     2, 
-    "Problème de connexion Wi-Fi", 
-    "Impossible de se connecter au Wi-Fi", 
+    "Problème de messagerie",
+    "Je ne reçois plus mes mails", 
     "normale", 
-    "ouvert"
+    $client
 );
+echo "3. Deuxième ticket créé" . "\n\n";
 
-$ticket3 = new Ticket(
-    3, 
-    "Accès à la messagerie impossible", 
-    "Je n'arrive pas à accéder à la messagerie", 
-    "critique", 
-    "ouvert"
-);
+echo "4. Liste des tickets :" . "\n";
+afficherListe($controller->index());
+echo "\n";
 
-echo "=== État initial ===" . "\n";
-echo $ticket1->display();
-echo $ticket2->display();
-echo $ticket3->display();
+echo "5. Détail du premier ticket :" . "\n";
+$controller->show(1)->display();
+echo "\n";
 
-$ticket2->changePriority('haute');
+$controller->close(1);
+echo "6. Premier ticket fermé" . "\n\n";
 
-$ticket3->changeTitle("Messagerie inaccessible");
+echo "7. Liste des tickets :" . "\n";
+afficherListe($controller->index());
+echo "\n";
 
-$ticket1->close();
+echo "8. Statut du premier ticket : " . $controller->show(1)->getStatus() . "\n\n";
 
-echo "=== État final ===" . "\n";
-echo $ticket1->display();
-echo $ticket2->display();
-echo $ticket3->display();
-?>
+
+echo "9. Nouvelle tentative de fermeture du premier ticket..." . "\n";
+$resultat = $controller->close(1);
+
+if ($resultat === null) {
+    echo "10. Le service a bien refusé l'opération" . "\n";
+}

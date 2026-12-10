@@ -45,7 +45,7 @@ class TicketService {
     public function closeTicket(int $id): Ticket {
         $ticket = $this->getTicket($id);
 
-        if ($ticket->getStatus() === "closed") {
+        if ($ticket->getStatus() === "ferme") {
             throw new InvalidArgumentException("Le ticket #" . $id . " est déjà fermé.");
         }
 

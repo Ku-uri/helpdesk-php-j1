@@ -1,5 +1,7 @@
 <?php
 
+require __DIR__ . '/../../vendor/autoload.php';
+
 use App\Entities\Client;
 use App\Entities\Technician;
 

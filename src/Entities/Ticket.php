@@ -96,7 +96,7 @@ class Ticket implements NotifiableInterface {
     }
 
     public function close(): void {
-        $this->status = "closed";
+        $this->status = "ferme";
     }
 
     public function getId(): string {

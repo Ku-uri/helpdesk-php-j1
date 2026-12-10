@@ -28,7 +28,7 @@ assert($service->getTicket(1) === $ticket);
 assert(count($service->getAllTickets()) === 1);
 
 $service->closeTicket(1);
-assert($service->getTicket(1)->getStatus() === "closed");
+assert($service->getTicket(1)->getStatus() === "ferme");
 
 $service->deleteTicket(1);
 assert(count($service->getAllTickets()) === 0);

@@ -1,5 +1,7 @@
 <?php
 
+require __DIR__ . '/../vendor/autoload.php';
+
 use App\EmailValidator;
 
 echo (EmailValidator::isValid("noah@gmail.com") ? "Email valide" : "Email invalide") . "\n";

@@ -1,13 +1,19 @@
 <?php
 
+require __DIR__ . '/../vendor/autoload.php';
+
+use App\Entities\Client;
 use App\Entities\Ticket;
+
+$client = new Client(1, "Noah", "Ruffin", "noah@mail.com");
 
 $ticket1 = new Ticket(
     1,
     "Ordinateur ne démarre plus",
     "Mon ordinateur ne démarre plus depuis que j'ai changer la carte mère",
     "haute",
-    "open"
+    "open",
+    $client
 );
 
 $ticket2 = new Ticket(
@@ -15,7 +21,8 @@ $ticket2 = new Ticket(
     "Impossible d'accéder à la messagerie",
     "Je n'arrive pas à accéder à la messagerie depuis que j'ai changé mon mot de passe",
     "basse",
-    "open"
+    "open",
+    $client
 );
 
 echo $ticket1->getTicket();
@@ -26,7 +33,8 @@ $ticket3 = new Ticket (
     "Problème imprimante",
     "Mon imprimante n'imprime plus",
     "basse",
-    "open"
+    "open",
+    $client
 );
 
 echo $ticket3->display();
