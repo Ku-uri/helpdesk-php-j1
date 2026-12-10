@@ -1,0 +1,9 @@
+{
+    "name": "noah/helpdesk",
+    "description": "Application Helpdesk de gestion de tickets - TP PHP IPSSI",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
