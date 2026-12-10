@@ -3,61 +3,41 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Entities\Client;
-use App\Entities\Ticket;
 use App\Repositories\InMemoryTicketRepository;
+use App\Services\TicketService;
+use App\Exceptions\TicketNotFoundException;
 
-$repository = new InMemoryTicketRepository();
+$service = new TicketService(new InMemoryTicketRepository());
 $client = new Client(
     1, 
-    "Martin", 
-    "Alice", 
-    "martin@mail.com"
+    "Noah", 
+    "Ruffin", 
+    "noah@mail.com"
 );
 
-
-$ticket1 = new Ticket(
+$ticket = $service->createTicket(
     1, 
-    "Ordinateur ne démarre plus", 
+    "PC en panne", 
     "Le PC ne s'allume pas", 
     "haute", 
-    "ouvert", 
     $client
 );
+assert($ticket->getStatus() === "ouvert");
 
-$repository->save($ticket1);
+assert($service->getTicket(1) === $ticket);
+assert(count($service->getAllTickets()) === 1);
 
-assert($repository->findById(1) === $ticket1);
+$service->closeTicket(1);
+assert($service->getTicket(1)->getStatus() === "closed");
 
-$ticket2 = new Ticket(
-    2, 
-    "Problème de connexion réseau", 
-    "Le wifi ne marche pas", 
-    "haute", 
-    "ouvert", 
-    $client
-);
+$service->deleteTicket(1);
+assert(count($service->getAllTickets()) === 0);
 
-$ticket3 = new Ticket(
-    3, 
-    "Installation d'un logiciel", 
-    "Installer VS Code", 
-    "basse", 
-    "en cours", 
-    $client
-);
+try {
+    $service->getTicket(99);
+    echo "ERREUR : le ticket 99 n'aurait pas dû être trouvé" . "\n";
+} catch (TicketNotFoundException $e) {
+    echo "OK : " . $e->getMessage() . "\n";
+}
 
-$repository->save($ticket2);
-$repository->save($ticket3);
-
-assert(count($repository->findAll()) === 3);
-
-assert($repository->findById(99) === null);
-
-assert($repository->delete(2) === true);
-
-assert($repository->findById(2) === null);
-assert(count($repository->findAll()) === 2);
-
-assert($repository->delete(99) === false);
-
-echo "Tous les tests du repository sont passés" . "\n";
+echo "Tous les tests du service sont passés" . "\n";
