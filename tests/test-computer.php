@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../src/Computer.php';
+
+use App\Computer;
 
 $computer1 = new Computer(
     1,

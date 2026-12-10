@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../src/Ticket.php';
+
+use App\Entities\Ticket;
 
 $ticket5 = new Ticket(
     5,

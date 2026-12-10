@@ -1,7 +1,9 @@
 <?php
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
-require_once __DIR__ . '/../src/Entity/Comment.php';
+
+use App\Entities\Client;
+use App\Entities\Ticket;
+use App\Entities\Comment;
+use App\Contract\NotifiableInterface;
 
 function displayNotification (
     NotifiableInterface $item

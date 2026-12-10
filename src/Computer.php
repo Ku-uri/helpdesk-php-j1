@@ -1,5 +1,9 @@
 <?php
 
+namespace App;
+
+use DateTimeImmutable;
+
 class Computer {
     private int $id;
     private string $brand;
