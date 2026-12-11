@@ -64,6 +64,15 @@ $technician = ['id' => $technicianId, 'role' => 'technicien'];
 assert($service->getTicketForUser($apostrophe->getId(), $technician)->getId() === $apostrophe->getId());
 echo "8. Un technicien peut consulter le ticket" . "\n";
 
+try {
+    $service->changeStatus($apostrophe->getId(), 'supprime', $technician);
+    echo "9. ERREUR : un statut non prévu aurait dû être refusé" . "\n";
+    assert(false);
+} catch (InvalidArgumentException $exception) {
+    assert($repository->findById($apostrophe->getId())->getStatus() === 'ouvert');
+    echo "9. Statut non prévu refusé : " . $exception->getMessage() . "\n";
+}
+
 $service->deleteTicket($apostrophe->getId());
 $service->deleteTicket($injected->getId());
 $users->delete($ownerId);

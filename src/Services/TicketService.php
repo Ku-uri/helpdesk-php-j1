@@ -6,10 +6,13 @@ use App\Entities\Ticket;
 use App\Entities\User;
 use App\Exceptions\AccessDeniedException;
 use App\Exceptions\TicketNotFoundException;
+use App\Exceptions\ValidationException;
 use App\Repositories\TicketRepositoryInterface;
 use InvalidArgumentException;
 
 class TicketService {
+    public const TITLE_MAX_LENGTH = 180;
+    public const DESCRIPTION_MIN_LENGTH = 10;
     private const STAFF_ROLES = ['technicien', 'admin'];
 
     public function __construct(
@@ -20,17 +23,24 @@ class TicketService {
     public function createTicket(string $title, string $description, string $priority, User $creator): Ticket {
         $title = trim($title);
         $description = trim($description);
+        $errors = [];
 
         if ($title === '') {
-            throw new InvalidArgumentException("Le titre du ticket ne peut pas être vide.");
+            $errors['title'] = "Le titre du ticket ne peut pas être vide.";
+        } elseif (mb_strlen($title) > self::TITLE_MAX_LENGTH) {
+            $errors['title'] = "Le titre ne doit pas dépasser " . self::TITLE_MAX_LENGTH . " caractères.";
         }
 
-        if (mb_strlen($description) < 10) {
-            throw new InvalidArgumentException("La description doit contenir au moins 10 caractères.");
+        if (mb_strlen($description) < self::DESCRIPTION_MIN_LENGTH) {
+            $errors['description'] = "La description doit contenir au moins " . self::DESCRIPTION_MIN_LENGTH . " caractères.";
         }
 
         if (!in_array($priority, Ticket::PRIORITIES, true)) {
-            throw new InvalidArgumentException("Priorité invalide.");
+            $errors['priority'] = "Priorité invalide.";
+        }
+
+        if ($errors !== []) {
+            throw new ValidationException($errors);
         }
 
         $ticket = new Ticket(null, $title, $description, $priority, 'ouvert', $creator);
@@ -83,12 +93,12 @@ class TicketService {
         $this->checkCanManageStatus($currentUser);
 
         if (!in_array($status, Ticket::STATUSES, true)) {
-            throw new InvalidArgumentException("Statut invalide.");
+            throw new ValidationException(['status' => "Statut invalide."]);
         }
 
         $ticket = $this->getTicket($id);
         $ticket->changeStatus($status);
-        $this->repository->update($ticket);
+        $this->save($ticket);
 
         return $ticket;
     }
@@ -103,7 +113,7 @@ class TicketService {
         }
 
         $ticket->close();
-        $this->repository->update($ticket);
+        $this->save($ticket);
 
         return $ticket;
     }
@@ -111,6 +121,12 @@ class TicketService {
     public function deleteTicket(int $id): void {
         if (!$this->repository->delete($id)) {
             throw new TicketNotFoundException("Impossible de supprimer : le ticket #" . $id . " n'existe pas.");
+        }
+    }
+
+    private function save(Ticket $ticket): void {
+        if (!$this->repository->update($ticket)) {
+            throw new TicketNotFoundException("Le ticket #" . $ticket->getId() . " n'existe plus, la modification n'a pas été enregistrée.");
         }
     }
 
