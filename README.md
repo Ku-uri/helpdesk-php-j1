@@ -18,7 +18,7 @@ L'application est organisée en couches :
 | Vues | `templates/` | Affichage HTML avec Bootstrap 5 |
 
 ```
-helpdesk/
+helpdesk-php-j1/
 ├── config/bootstrap.php     # Autoloader, gestion des erreurs, session
 ├── database/
 │   ├── schema.sql           # Création de la base et des tables
@@ -80,8 +80,8 @@ Le résultat de la deuxième commande doit contenir `mysql`.
 ## Installation
 
 ```bash
-git clone https://github.com/VOTRE-COMPTE/helpdesk.git
-cd helpdesk
+git clone https://github.com/Ku-uri/helpdesk-php-j1.git
+cd helpdesk-php-j1
 composer dump-autoload
 ```
 
@@ -207,4 +207,4 @@ Le projet a été construit en 5 jours, avec une branche Git par jour :
 | 4 | `j4` | MySQL, PDO, CRUD, authentification et sécurité |
 | 5 | `j5` | Recette, corrections, interface, documentation et livraison |
 
-La version livrée se trouve sur la branche `main`, avec le tag `v1.0.0`.
+La version livrée se trouve sur la branche `main`, avec le tag `v1.0.1` (le tag `v1.0.0` correspond à la première livraison, avant la correction de l'adresse du dépôt dans le README).
