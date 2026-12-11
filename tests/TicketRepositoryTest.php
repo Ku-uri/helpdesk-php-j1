@@ -24,7 +24,7 @@ $ticket1 = new Ticket(
     $client
 );
 
-$repository->save($ticket1);
+$repository->create($ticket1);
 
 assert($repository->findById(1) === $ticket1);
 
@@ -46,8 +46,8 @@ $ticket3 = new Ticket(
     $client
 );
 
-$repository->save($ticket2);
-$repository->save($ticket3);
+$repository->create($ticket2);
+$repository->create($ticket3);
 
 assert(count($repository->findAll()) === 3);
 

@@ -15,9 +15,7 @@ $client = new Client(
     "noah@mail.com"
 );
 
-$ticket = $service->createTicket(
-    1, 
-    "PC en panne", 
+$ticket = $service->createTicket("PC en panne", 
     "Le PC ne s'allume pas", 
     "haute", 
     $client
