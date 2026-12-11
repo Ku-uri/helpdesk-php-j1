@@ -1,68 +1,120 @@
-# Helpdesk - Gestion des tickets
+# Helpdesk
 
-Projet PHP orienté objet réalisé dans le cadre du TP à l'IPSSI Nice.
+Application web de gestion des tickets d'assistance informatique, développée en PHP 8 orienté objet.
 
-## Description
+## Présentation
 
-Application de gestion de tickets pour un service informatique (Helpdesk).
-Un utilisateur se connecte, crée des tickets pour signaler un problème et suit leur avancement. Les techniciens consultent tous les tickets et modifient leur statut.
+Les collaborateurs d'une organisation déposent des **tickets** pour signaler un problème informatique et suivent leur avancement. Les **techniciens** consultent toutes les demandes et font évoluer leur statut.
 
-Depuis le Jour 4, les utilisateurs et les tickets sont enregistrés dans une base **MySQL**, et l'application est protégée par une **authentification**.
+L'application est organisée en couches :
 
 | Couche | Dossier | Rôle |
 |---|---|---|
-| Entités | `src/Entities/` | Représentent les données (Ticket, User, Client, Technician, Admin, Comment) |
-| Repositories | `src/Repositories/` | Exécutent les requêtes SQL avec PDO (ou stockent en mémoire) |
+| Entités | `src/Entities/` | Représentent les données et leurs comportements (Ticket, User, Client, Technician, Admin, Comment) |
+| Repositories | `src/Repositories/` | Exécutent les requêtes SQL avec PDO |
 | Services | `src/Services/` | Appliquent les règles métier et les droits d'accès |
-| Contrôleurs | `src/Controllers/` | Reçoivent les actions, appellent les services et gèrent les erreurs |
-| Pages | `public/` | Points d'entrée web : vérifient la session, le jeton CSRF et la méthode HTTP |
-| Templates | `templates/` | Affichage HTML (Bootstrap 5), avec échappement des données |
+| Contrôleurs | `src/Controllers/` | Reçoivent les actions, appellent les services et préparent la réponse |
+| Pages | `public/` | Points d'entrée web : session, jeton CSRF, méthode HTTP |
+| Vues | `templates/` | Affichage HTML avec Bootstrap 5 |
 
-> Le contrôleur coordonne, le service décide et le repository accède aux données.
+```
+helpdesk/
+├── config/bootstrap.php     # Autoloader, gestion des erreurs, session
+├── database/
+│   ├── schema.sql           # Création de la base et des tables
+│   └── seed.php             # Comptes et tickets de démonstration
+├── docs/
+│   ├── recette-j5.md        # Fiche de recette et anomalies
+│   ├── revue-securite-j5.md # Revue de sécurité
+│   └── captures/            # Captures d'écran
+├── public/                  # Pages accessibles depuis le navigateur
+├── src/                     # Code de l'application (namespace App\)
+├── templates/               # Vues HTML
+├── tests/                   # Scripts de test
+├── .env.example             # Configuration d'exemple, sans secret
+└── composer.json            # Autoload PSR-4
+```
+
+## Fonctionnalités disponibles
+
+| Fonction | État | Détail |
+|---|---|---|
+| Connexion / déconnexion | Fonctionnel | Par e-mail et mot de passe, session sécurisée |
+| Consulter les tickets | Fonctionnel | Un client voit ses tickets, un technicien ou un admin voit tous les tickets |
+| Créer un ticket | Fonctionnel | Titre (obligatoire, 180 caractères maximum), description (10 caractères minimum), priorité ; statut initial `Ouvert` |
+| Consulter un ticket | Fonctionnel | Détail complet ; accès refusé au ticket d'un autre client |
+| Modifier le statut | Fonctionnel | Réservé aux techniciens et aux administrateurs : Ouvert, En cours, Fermé |
+| Modifier le titre, la description ou supprimer un ticket | Partiel | Disponible dans le service et le repository, pas dans l'interface |
+| Assigner un ticket à un technicien | Non réalisé | |
+| Recherche, filtres, pagination | Non réalisé | |
+
+Rôles : **client** (crée et suit ses tickets), **technicien** (consulte tous les tickets et modifie leur statut), **admin** (mêmes droits que le technicien).
+
+## Technologies
+
+- PHP 8 orienté objet, sans framework
+- MySQL, accès aux données avec PDO
+- Bootstrap 5 (chargé depuis un CDN)
+- Composer, uniquement pour l'autoload PSR-4 (aucune dépendance externe)
+- Git et GitHub
 
 ## Prérequis
 
-- PHP 8.4 ou supérieur (développé avec PHP 8.6)
-- MySQL 8 ou supérieur, ou MariaDB (développé avec MySQL 9.7 de WampServer)
-- Composer
-
-### Extensions PHP nécessaires
-
-À activer dans le `php.ini` (enlever le `;` devant la ligne) :
-
-- `pdo_mysql` : connexion à MySQL avec PDO
-- `mbstring` : calcul de la longueur des textes
-- `openssl` et `zip` : nécessaires à Composer
+- **PHP 8.4 ou supérieur** (testé avec PHP 8.6)
+- **MySQL 8 ou supérieur**, ou MariaDB (testé avec MySQL 9.7 de WampServer)
+- **Composer**
+- Extensions PHP à activer dans le `php.ini` (enlever le `;` devant la ligne) :
+  - `pdo_mysql` : connexion à MySQL
+  - `mbstring` : calcul de la longueur des textes
+  - `openssl` et `zip` : nécessaires à Composer
 
 Vérification :
 
 ```bash
+php -v
 php -r "print_r(PDO::getAvailableDrivers());"
 ```
 
-Le résultat doit contenir `mysql`.
+Le résultat de la deuxième commande doit contenir `mysql`.
 
 ## Installation
 
-### 1. Installer l'autoloader
-
 ```bash
+git clone https://github.com/VOTRE-COMPTE/helpdesk.git
+cd helpdesk
 composer dump-autoload
 ```
 
-### 2. Créer la base de données
+`composer dump-autoload` crée le dossier `vendor/`, qui contient l'autoloader. Ce dossier n'est pas versionné.
 
-Dans phpMyAdmin, onglet **Importer**, choisir le fichier `database/schema.sql` puis cliquer sur **Exécuter**.
+## Configuration de la base de données
 
-Le script crée la base `helpdesk` et les tables `users` et `tickets`.
+### 1. Créer la base et les tables
 
-### 3. Configurer les variables d'environnement
+Avec **phpMyAdmin** : onglet **Importer**, choisir `database/schema.sql`, puis **Importer**.
 
-Copier le fichier d'exemple puis l'adapter à votre environnement :
+Ou en ligne de commande :
+
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+Le script crée la base `helpdesk` et les tables `users` et `tickets`. Il peut être relancé sans effacer les données existantes.
+
+**Tables :**
+- `users` : `id` (clé primaire), `firstname`, `lastname`, `email` (unique), `password` (hash), `role` (`client`, `technicien`, `admin`), `created_at`.
+- `tickets` : `id` (clé primaire), `title`, `description`, `priority` (`basse`, `normale`, `haute`, `critique`), `status` (`ouvert`, `en_cours`, `ferme`), `user_id`, `created_at`, `updated_at`.
+- `tickets.user_id` est une **clé étrangère** vers `users.id` (`ON DELETE RESTRICT`) : un ticket appartient toujours à un utilisateur existant.
+
+### 2. Configurer la connexion
+
+Copier le fichier d'exemple, puis l'adapter :
 
 ```bash
 copy .env.example .env
 ```
+
+(sous Linux ou macOS : `cp .env.example .env`)
 
 | Variable | Rôle | Valeur avec WampServer |
 |---|---|---|
@@ -72,15 +124,27 @@ copy .env.example .env
 | `DB_USER` | Utilisateur MySQL | `root` |
 | `DB_PASSWORD` | Mot de passe MySQL | vide |
 
-Le fichier `.env` contient les identifiants réels : il est exclu de Git (voir `.gitignore`). Seul `.env.example` est publié.
+Le fichier `.env` contient les identifiants réels : il est **exclu du dépôt** par le `.gitignore`. Seul `.env.example`, avec des valeurs fictives, est publié.
 
-### 4. Créer les utilisateurs de test
+Si la connexion échoue, l'application affiche « Connexion à la base de données impossible. », sans révéler d'identifiant.
+
+### 3. Charger les données de démonstration
 
 ```bash
 php database/seed.php
 ```
 
-Le script crée 4 comptes (mots de passe hachés avec `password_hash()`) et 2 tickets de démonstration.
+Le script crée 4 comptes et 2 tickets. Il peut être relancé : les comptes déjà présents ne sont pas recréés.
+
+## Lancement
+
+```bash
+php -S localhost:8000 -t public
+```
+
+Ouvrir ensuite **http://localhost:8000** dans le navigateur. Le serveur intégré de PHP sert au développement et à la démonstration, pas à la production.
+
+## Comptes de démonstration (fictifs uniquement)
 
 | E-mail | Rôle | Mot de passe |
 |---|---|---|
@@ -89,154 +153,58 @@ Le script crée 4 comptes (mots de passe hachés avec `password_hash()`) et 2 ti
 | benoit@helpdesk.local | technicien | MotDePasseTest123! |
 | admin@helpdesk.local | admin | MotDePasseTest123! |
 
-## Lancer l'application
+Les mots de passe sont stockés hachés en base (`password_hash()`).
+
+## Tests et recette
+
+Les tests qui utilisent MySQL nécessitent une base initialisée et un fichier `.env` configuré. Chaque test crée ses propres données puis les supprime.
 
 ```bash
-php -S localhost:8000 -t public
-```
-
-Puis ouvrir **http://localhost:8000** dans le navigateur.
-
-## Structure du projet
-
-```
-helpdesk/
-├── config/
-│   └── bootstrap.php                    # Autoloader, gestion des erreurs, session
-├── database/
-│   ├── schema.sql                       # Création de la base et des tables
-│   └── seed.php                         # Utilisateurs et tickets de test
-├── public/
-│   ├── index.php                        # Liste des tickets et formulaire de création
-│   ├── ticket.php                       # Détail d'un ticket
-│   ├── create-ticket.php                # Traitement de la création (POST)
-│   ├── change-status.php                # Traitement du changement de statut (POST)
-│   ├── login.php                        # Formulaire de connexion
-│   └── logout.php                       # Déconnexion (POST)
-├── src/
-│   ├── Contract/NotifiableInterface.php
-│   ├── Controllers/
-│   │   ├── TicketController.php
-│   │   └── AuthController.php
-│   ├── Database/Database.php            # Connexion PDO centralisée
-│   ├── Entities/                        # Ticket, User, Client, Technician, Admin, Comment
-│   ├── Exceptions/
-│   │   ├── TicketNotFoundException.php
-│   │   └── AccessDeniedException.php
-│   ├── Factories/UserFactory.php        # Crée le bon type d'utilisateur selon son rôle
-│   ├── Http/
-│   │   ├── Request.php                  # Lecture des données reçues, méthode HTTP, redirections
-│   │   └── Flash.php                    # Messages affichés après une redirection
-│   ├── Repositories/
-│   │   ├── TicketRepositoryInterface.php
-│   │   ├── TicketRepository.php         # CRUD des tickets dans MySQL
-│   │   ├── InMemoryTicketRepository.php # Stockage en mémoire (tests du Jour 3)
-│   │   └── UserRepository.php           # Recherche et création des utilisateurs
-│   ├── Security/
-│   │   ├── Auth.php                     # Session, connexion, protection des pages
-│   │   ├── Csrf.php                     # Jeton CSRF
-│   │   └── Html.php                     # Échappement des données affichées
-│   ├── Services/
-│   │   ├── TicketService.php            # Règles métier et droits d'accès
-│   │   └── AuthService.php              # Vérification des identifiants
-│   ├── examples/                        # Démos des Jours 2 et 3
-│   ├── Computer.php
-│   ├── EmailValidator.php
-│   └── HelpDeskConfig.php
-├── templates/
-│   ├── layout/                          # En-tête et pied de page communs
-│   ├── auth/login.php
-│   └── tickets/                         # Liste et détail des tickets
-├── tests/
-├── .env.example
-├── composer.json
-└── README.md
-```
-
-## Base de données : relations et contraintes
-
-**Table `users`**
-- `id` : clé primaire, générée automatiquement (`AUTO_INCREMENT`).
-- `email` : contrainte `UNIQUE`. L'e-mail sert d'identifiant de connexion, deux comptes ne peuvent donc pas avoir le même : sinon on ne saurait pas quel compte connecter.
-- `password` : contient le **hash** du mot de passe, jamais le mot de passe en clair.
-- `role` : valeurs autorisées `client`, `technicien`, `admin`.
-
-**Table `tickets`**
-- `id` : clé primaire.
-- `priority` : valeurs autorisées `basse`, `normale`, `haute`, `critique`.
-- `status` : valeurs autorisées `ouvert`, `en_cours`, `ferme`.
-- `user_id` : **clé étrangère** vers `users.id` (contrainte `fk_ticket_user`).
-- `created_at` et `updated_at` sont remplies automatiquement par MySQL.
-
-**Relation** : un utilisateur peut avoir plusieurs tickets, un ticket appartient à un seul utilisateur.
-
-La clé étrangère empêche de créer un ticket avec un `user_id` qui n'existe pas : un ticket sans demandeur n'aurait pas de sens, on ne saurait pas à qui répondre. `ON DELETE RESTRICT` empêche aussi de supprimer un utilisateur qui possède encore des tickets.
-
-Les deux tables utilisent le moteur **InnoDB** (nécessaire pour les clés étrangères) et l'encodage **utf8mb4**. Des index accélèrent les recherches par statut, par utilisateur et par date.
-
-## Tests disponibles
-
-Les tests du Jour 4 utilisent la base MySQL : la base doit exister et le fichier `.env` doit être configuré. Chaque test crée ses propres données puis les supprime.
-
-```bash
-# Jour 4
 php tests/database-connection.php
 php tests/ticket-crud.php
 php tests/ticket-service.php
 php tests/authentication.php
 php tests/security.php
-
-# Jour 3
 php tests/TicketRepositoryTest.php
 php tests/TicketServiceTest.php
 php tests/TicketControllerTest.php
-
-# Jour 2
-php tests/TicketTest.php
-php tests/UserTest.php
-php tests/NotificationTest.php
-
-# Jour 1
-php tests/test-ticket.php
-php tests/test-ticket-list.php
-php tests/test-email-validator.php
-php tests/test-computer.php
-php tests/test-config.php
 ```
 
 | Fichier | Ce qu'il vérifie |
 |---|---|
-| `database-connection.php` | Connexion réussie et réutilisée ; base ou mot de passe incorrects ; aucun identifiant dans le message d'erreur |
-| `ticket-crud.php` | Création, lecture, modification et suppression d'un ticket ; identifiant inexistant |
-| `ticket-service.php` | Création valide ; titre vide, description trop courte et priorité inconnue refusés ; ticket présent en base ; changement de statut |
-| `authentication.php` | Mot de passe haché ; connexion valide ; e-mail inconnu et mauvais mot de passe refusés |
-| `security.php` | Apostrophe dans un titre ; tentative d'injection SQL ; jeton CSRF absent ou incorrect ; échappement HTML ; accès au ticket d'un autre utilisateur ; modification du statut par un client |
+| `database-connection.php` | Connexion réussie et réutilisée ; base ou mot de passe incorrects ; aucun identifiant dans les messages |
+| `ticket-crud.php` | Création, lecture, modification et suppression d'un ticket en base |
+| `ticket-service.php` | Règles de création (titre, description, priorité), aucune donnée invalide enregistrée, changement de statut |
+| `authentication.php` | Mot de passe haché, connexion valide, e-mail inconnu, mauvais mot de passe |
+| `security.php` | Apostrophes, injection SQL, CSRF, échappement HTML, droits d'accès, statut non prévu |
+| `TicketRepositoryTest.php`, `TicketServiceTest.php`, `TicketControllerTest.php` | Les couches avec un stockage en mémoire, sans base de données |
 
-### Tests à réaliser dans le navigateur
+Les tests des jours précédents (`TicketTest.php`, `UserTest.php`, `NotificationTest.php`, `test-*.php`) et les démos de `src/examples/` fonctionnent toujours.
 
-1. Ouvrir http://localhost:8000/index.php sans être connecté : redirection vers la page de connexion.
-2. Se connecter avec un mauvais mot de passe, puis avec un e-mail inconnu : message d'erreur.
-3. Se connecter avec `noah@helpdesk.local` : seuls les tickets de Noah sont affichés.
-4. Créer un ticket avec un titre contenant `<b>test</b>` : les balises s'affichent comme du texte.
-5. Ouvrir `ticket.php?id=` avec l'identifiant d'un ticket d'Alice : accès refusé.
-6. Se déconnecter puis revenir sur `index.php` : redirection vers la connexion.
-7. Se connecter avec `benoit@helpdesk.local` (technicien) : tous les tickets sont visibles et le statut peut être modifié.
+La recette fonctionnelle complète (scénarios, résultats, anomalies corrigées) est dans [`docs/recette-j5.md`](docs/recette-j5.md) et la revue de sécurité dans [`docs/revue-securite-j5.md`](docs/revue-securite-j5.md).
 
-## Lancer les démos
+## Limites connues
 
-```bash
-php src/examples/demo_relations.php
-php src/examples/demo_inheritance.php
-php src/examples/demo_polymorphism.php
-php src/examples/demo_layers.php
-```
+- L'assignation d'un ticket à un technicien n'est pas développée.
+- La modification du titre et de la description, ainsi que la suppression d'un ticket, ne sont pas disponibles dans l'interface.
+- Il n'y a pas de recherche, de filtres ni de pagination.
+- Le rôle admin a les mêmes droits que le technicien : il n'y a pas de gestion des utilisateurs dans l'interface.
+- Le cookie de session n'a pas l'option `Secure` (l'application tourne en HTTP en local).
+- Il n'y a pas de limitation du nombre de tentatives de connexion.
+- Les erreurs techniques sont journalisées dans le terminal du serveur PHP, sans fichier de journal dédié.
 
-`demo_layers.php` reprend le scénario du Jour 3 (contrôleur, service et repository en mémoire).
+## Auteur et contexte pédagogique
 
-## Choix de conception
+Projet réalisé par **Noah Ruffin**, étudiant en 1re année à l'IPSSI Nice, dans le cadre du module **Développement PHP 8 orienté objet**.
 
-- **Valeurs en français** : les statuts et priorités de la base (`ouvert`, `haute`...) correspondent à ceux déjà utilisés par l'entité `Ticket` depuis le Jour 1.
-- **Une interface pour deux repositories** : `TicketRepository` (MySQL) et `InMemoryTicketRepository` respectent la même interface. Le service ne sait pas où sont stockées les données, ce qui permet de garder les tests du Jour 3.
-- **Identifiant généré par la base** : un ticket est créé sans identifiant (`null`), le repository lui attribue celui généré par MySQL avec `lastInsertId()`.
-- **Droits vérifiés dans le service** : masquer un bouton ne suffit pas, chaque action est contrôlée côté serveur.
-- **Séparation HTML / PHP** : les pages de `public/` préparent les données, les templates de `templates/` les affichent.
+Le projet a été construit en 5 jours, avec une branche Git par jour :
+
+| Jour | Branche | Contenu |
+|---|---|---|
+| 1 | `j1` | Classes, objets, encapsulation |
+| 2 | `j2` | Relations entre objets, héritage, interfaces, polymorphisme |
+| 3 | `j3` | Architecture en couches, namespaces, autoload PSR-4 |
+| 4 | `j4` | MySQL, PDO, CRUD, authentification et sécurité |
+| 5 | `j5` | Recette, corrections, interface, documentation et livraison |
+
+La version livrée se trouve sur la branche `main`, avec le tag `v1.0.0`.
