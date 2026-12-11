@@ -16,6 +16,7 @@ abstract class User {
         string $lastName,
         string $email
     ) {
+        $this->id = $id;
         $this->setFirstName($firstName);
         $this->setLastName($lastName);
         $this->setEmail($email);
