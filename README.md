@@ -174,27 +174,6 @@ La clé étrangère empêche de créer un ticket avec un `user_id` qui n'existe 
 
 Les deux tables utilisent le moteur **InnoDB** (nécessaire pour les clés étrangères) et l'encodage **utf8mb4**. Des index accélèrent les recherches par statut, par utilisateur et par date.
 
-## Fonctionnalités réalisées au Jour 4
-
-- **Persistance MySQL** : les tickets et les utilisateurs sont enregistrés en base.
-- **Connexion PDO centralisée** : la classe `Database` crée une seule connexion, réutilisée par tous les repositories. Le mode exception est activé et les requêtes préparées sont réelles (`ATTR_EMULATE_PREPARES` à `false`). En cas d'échec, l'utilisateur voit un message générique, le détail technique part dans les logs.
-- **CRUD des tickets** : `TicketRepository` propose `findAll()`, `findById()`, `findByUserId()`, `create()`, `update()` et `delete()`. Les lignes SQL sont converties en objets `Ticket`.
-- **Règles métier** dans `TicketService` :
-  - le titre ne peut pas être vide ;
-  - la description doit contenir au moins 10 caractères ;
-  - la priorité doit faire partie des valeurs autorisées ;
-  - un nouveau ticket reçoit toujours le statut `ouvert` ;
-  - un ticket fermé ne peut pas être fermé une seconde fois.
-- **Authentification** : connexion par e-mail et mot de passe (`password_verify()`), identifiant de session régénéré après connexion, pages privées protégées, déconnexion qui détruit la session.
-- **Sécurité** :
-  - toutes les requêtes contenant des données variables sont préparées ;
-  - toutes les données affichées sont échappées avec `htmlspecialchars()` ;
-  - tous les formulaires contiennent un jeton CSRF vérifié côté serveur ;
-  - les actions de modification n'acceptent que la méthode `POST` ;
-  - un client ne voit et ne consulte que ses propres tickets ;
-  - seuls les techniciens et les administrateurs peuvent modifier le statut d'un ticket ;
-  - les erreurs techniques ne sont pas affichées aux utilisateurs.
-
 ## Tests disponibles
 
 Les tests du Jour 4 utilisent la base MySQL : la base doit exister et le fichier `.env` doit être configuré. Chaque test crée ses propres données puis les supprime.
@@ -253,12 +232,6 @@ php src/examples/demo_layers.php
 ```
 
 `demo_layers.php` reprend le scénario du Jour 3 (contrôleur, service et repository en mémoire).
-
-## Fonctionnalités non terminées
-
-- Les questions de recul du Jour 4 ne sont pas encore rédigées.
-- Les parties complémentaires et avancées du TP (transactions, pagination, filtres, historique, tests PHPUnit) n'ont pas été réalisées.
-- Il n'y a pas encore d'interface pour modifier le titre ou la description d'un ticket, ni pour le supprimer (ces opérations existent dans le repository et le service).
 
 ## Choix de conception
 
