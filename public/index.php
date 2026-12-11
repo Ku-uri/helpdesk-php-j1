@@ -1,69 +1,24 @@
 <?php
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../config/bootstrap.php';
 
-use App\Entities\Client;
-use App\Repositories\InMemoryTicketRepository;
-use App\Services\TicketService;
 use App\Controllers\TicketController;
+use App\Entities\Ticket;
+use App\Http\Flash;
+use App\Repositories\TicketRepository;
+use App\Security\Auth;
+use App\Security\Csrf;
+use App\Services\TicketService;
 
-$repository = new InMemoryTicketRepository();
-$service = new TicketService($repository);
-$controller = new TicketController($service);
+$currentUser = Auth::requireLogin();
 
-function afficherListe(array $tickets): void {
-    foreach ($tickets as $ticket) {
-        echo "#" . $ticket->getId() . " - " . $ticket->getTitle() . " (" . $ticket->getStatus() . ")" . "\n";
-    }
-}
+$controller = new TicketController(new TicketService(new TicketRepository()));
+$tickets = $controller->index($currentUser);
+$isStaff = $controller->canChangeStatus($currentUser);
 
-$client = new Client(
-    1, 
-    "Noah", 
-    "Ruffin", 
-    "noah@mail.com"
-);
-echo "1. Demandeur créé : " . $client->getFullName() . "\n\n";
+$priorities = Ticket::PRIORITIES;
+$csrfToken = Csrf::token();
+$flashes = Flash::pull();
+$pageTitle = $isStaff ? 'Tous les tickets' : 'Mes tickets';
 
-$controller->create(
-    1, 
-    "Écran noir au démarrage", 
-    "L'écran reste noir quand j'allume le PC", 
-    "haute", 
-    $client
-);
-echo "2. Premier ticket créé" . "\n";
-
-$controller->create(
-    2, 
-    "Problème de messagerie",
-    "Je ne reçois plus mes mails", 
-    "normale", 
-    $client
-);
-echo "3. Deuxième ticket créé" . "\n\n";
-
-echo "4. Liste des tickets :" . "\n";
-afficherListe($controller->index());
-echo "\n";
-
-echo "5. Détail du premier ticket :" . "\n";
-$controller->show(1)->display();
-echo "\n";
-
-$controller->close(1);
-echo "6. Premier ticket fermé" . "\n\n";
-
-echo "7. Liste des tickets :" . "\n";
-afficherListe($controller->index());
-echo "\n";
-
-echo "8. Statut du premier ticket : " . $controller->show(1)->getStatus() . "\n\n";
-
-
-echo "9. Nouvelle tentative de fermeture du premier ticket..." . "\n";
-$resultat = $controller->close(1);
-
-if ($resultat === null) {
-    echo "10. Le service a bien refusé l'opération" . "\n";
-}
+require __DIR__ . '/../templates/tickets/list.php';
