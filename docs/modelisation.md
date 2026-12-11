@@ -1,10 +1,10 @@
-1\. Contexte professionnel :
+**1. Contexte professionnel :**
 
 Le service informatique d'une entreprise reçoit des demandes (tickets) de collaborateurs. Chaque demande doit être identifiée et contenir suffisamment d'informations pour être traitée.
 
 
 
-2\. Objets métier identifiés :
+**2. Objets métier identifiés :**
 
 
 
@@ -14,7 +14,7 @@ Utilisateur (collaborateur) — la personne qui soumet ou traite le ticket
 
 
 
-3\. Informations stockées vs actions possibles :
+**3. Informations stockées vs actions possibles :**
 
 
 
@@ -24,7 +24,7 @@ Actions possibles : créer un ticket, modifier un ticket, afficher un ticket, su
 
 
 
-4\. Propriétés de chaque objet :
+**4. Propriétés de chaque objet :**
 
 
 
@@ -34,7 +34,7 @@ Utilisateur : identifiant, nom, prénom, e-mail
 
 
 
-5\. Au moins trois comportements pour un ticket :
+**5. Au moins trois comportements pour un ticket :**
 
 
 
@@ -50,7 +50,7 @@ Supprimer le ticket
 
 
 
-6\. Tableau récapitulatif :
+**6. Tableau récapitulatif :**
 
 
 
