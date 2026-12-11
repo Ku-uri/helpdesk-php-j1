@@ -4,47 +4,80 @@ namespace App\Controllers;
 
 use App\Entities\Ticket;
 use App\Entities\User;
-use App\Services\TicketService;
+use App\Exceptions\AccessDeniedException;
 use App\Exceptions\TicketNotFoundException;
+use App\Services\TicketService;
 use InvalidArgumentException;
 
 class TicketController {
+    private ?string $error = null;
+
     public function __construct(
         private TicketService $ticketService
     ) {
     }
 
-    public function index(): array {
-        return $this->ticketService->getAllTickets();
+    public function getError(): ?string {
+        return $this->error;
     }
 
-    public function show(int $id): ?Ticket {
+    public function index(?array $currentUser = null): array {
+        if ($currentUser === null) {
+            return $this->ticketService->getAllTickets();
+        }
+
+        return $this->ticketService->getVisibleTickets($currentUser);
+    }
+
+    public function show(int $id, ?array $currentUser = null): ?Ticket {
+        $this->error = null;
+
         try {
-            return $this->ticketService->getTicket($id);
-        } catch (TicketNotFoundException $exception) {
-            echo $exception->getMessage() . "\n";
+            if ($currentUser === null) {
+                return $this->ticketService->getTicket($id);
+            }
+
+            return $this->ticketService->getTicketForUser($id, $currentUser);
+        } catch (TicketNotFoundException | AccessDeniedException $exception) {
+            $this->error = $exception->getMessage();
             return null;
         }
     }
 
-    public function create(int $id, string $title, string $description, string $priority, User $creator): ?Ticket {
+    public function create(string $title, string $description, string $priority, User $creator): ?Ticket {
+        $this->error = null;
+
         try {
-            return $this->ticketService->createTicket($id, $title, $description, $priority, $creator);
+            return $this->ticketService->createTicket($title, $description, $priority, $creator);
         } catch (InvalidArgumentException $exception) {
-            echo $exception->getMessage() . "\n";
+            $this->error = $exception->getMessage();
             return null;
         }
     }
 
-    public function close(int $id): ?Ticket {
+    public function changeStatus(int $id, string $status, ?array $currentUser = null): ?Ticket {
+        $this->error = null;
+
         try {
-            return $this->ticketService->closeTicket($id);
-        } catch (TicketNotFoundException $exception) {
-            echo $exception->getMessage() . "\n";
-            return null;
-        } catch (InvalidArgumentException $exception) {
-            echo $exception->getMessage() . "\n";
+            return $this->ticketService->changeStatus($id, $status, $currentUser);
+        } catch (TicketNotFoundException | AccessDeniedException | InvalidArgumentException $exception) {
+            $this->error = $exception->getMessage();
             return null;
         }
+    }
+
+    public function close(int $id, ?array $currentUser = null): ?Ticket {
+        $this->error = null;
+
+        try {
+            return $this->ticketService->closeTicket($id, $currentUser);
+        } catch (TicketNotFoundException | AccessDeniedException | InvalidArgumentException $exception) {
+            $this->error = $exception->getMessage();
+            return null;
+        }
+    }
+
+    public function canChangeStatus(array $currentUser): bool {
+        return $this->ticketService->canManageStatus($currentUser);
     }
 }
