@@ -1,6 +1,7 @@
 <?php
 
 use App\Security\Html;
+use App\View\TicketBadge;
 
 require __DIR__ . '/../layout/header.php';
 
@@ -19,10 +20,10 @@ require __DIR__ . '/../layout/header.php';
                 <dd class="col-sm-9"><?= nl2br(Html::escape($ticket->getDescription())) ?></dd>
 
                 <dt class="col-sm-3">Priorité</dt>
-                <dd class="col-sm-9"><?= Html::escape($ticket->getPriority()) ?></dd>
+                <dd class="col-sm-9"><?= TicketBadge::priority($ticket->getPriority()) ?></dd>
 
                 <dt class="col-sm-3">Statut</dt>
-                <dd class="col-sm-9"><?= Html::escape($ticket->getStatus()) ?></dd>
+                <dd class="col-sm-9"><?= TicketBadge::status($ticket->getStatus()) ?></dd>
 
                 <dt class="col-sm-3">Demandeur</dt>
                 <dd class="col-sm-9"><?= Html::escape($ticket->getCreator()->getFullName()) ?> (<?= Html::escape($ticket->getCreator()->getEmail()) ?>)</dd>
@@ -40,7 +41,7 @@ require __DIR__ . '/../layout/header.php';
                         <label for="status" class="form-label">Modifier le statut</label>
                         <select id="status" name="status" class="form-select">
                             <?php foreach ($statuses as $status): ?>
-                                <option value="<?= Html::escape($status) ?>" <?= $status === $ticket->getStatus() ? 'selected' : '' ?>><?= Html::escape($status) ?></option>
+                                <option value="<?= Html::escape($status) ?>" <?= $status === $ticket->getStatus() ? 'selected' : '' ?>><?= Html::escape(TicketBadge::statusLabel($status)) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

@@ -15,19 +15,19 @@ $currentUser = Auth::requireLogin();
 Request::requirePost();
 Csrf::check();
 
-$controller = new TicketController(new TicketService(new TicketRepository()));
+$title = Request::post('title');
+$description = Request::post('description');
+$priority = Request::post('priority');
 
-$ticket = $controller->create(
-    Request::post('title'),
-    Request::post('description'),
-    Request::post('priority'),
-    UserFactory::fromSession($currentUser)
-);
+$controller = new TicketController(new TicketService(new TicketRepository()));
+$ticket = $controller->create($title, $description, $priority, UserFactory::fromSession($currentUser));
 
 if ($ticket === null) {
-    Flash::add('danger', $controller->getError());
+    $errors = $controller->getErrors() ?: ['form' => $controller->getError()];
+    Flash::keepForm($errors, ['title' => $title, 'description' => $description, 'priority' => $priority]);
+    Flash::add('danger', 'Le ticket n\'a pas été créé. Corrigez les champs signalés.');
     Request::redirect('/index.php');
 }
 
-Flash::add('success', 'Le ticket a bien été créé.');
+Flash::add('success', 'Le ticket #' . $ticket->getId() . ' a bien été créé.');
 Request::redirect('/ticket.php?id=' . $ticket->getId());

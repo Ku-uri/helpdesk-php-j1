@@ -25,7 +25,7 @@ if ($id === null) {
     $ticket = $controller->show($id, $currentUser);
 
     if ($ticket === null) {
-        http_response_code(404);
+        http_response_code($controller->getErrorStatus());
         $error = $controller->getError();
     }
 }

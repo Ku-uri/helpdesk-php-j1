@@ -16,7 +16,12 @@ use App\Security\Html;
     <div class="container">
         <a class="navbar-brand" href="/index.php">Helpdesk</a>
         <?php if (isset($currentUser)): ?>
-            <div class="d-flex align-items-center gap-3 text-white">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/index.php">Tickets</a>
+                </li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-3 text-white">
                 <span><?= Html::escape($currentUser['firstname'] . ' ' . $currentUser['lastname']) ?> (<?= Html::escape($currentUser['role']) ?>)</span>
                 <form method="post" action="/logout.php" class="m-0">
                     <input type="hidden" name="csrf_token" value="<?= Html::escape($csrfToken) ?>">

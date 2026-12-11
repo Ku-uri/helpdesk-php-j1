@@ -16,7 +16,13 @@ $controller = new TicketController(new TicketService(new TicketRepository()));
 $tickets = $controller->index($currentUser);
 $isStaff = $controller->canChangeStatus($currentUser);
 
+$form = Flash::pullForm();
+$errors = $form['errors'];
+$old = $form['old'];
+
 $priorities = Ticket::PRIORITIES;
+$titleMaxLength = TicketService::TITLE_MAX_LENGTH;
+$descriptionMinLength = TicketService::DESCRIPTION_MIN_LENGTH;
 $csrfToken = Csrf::token();
 $flashes = Flash::pull();
 $pageTitle = $isStaff ? 'Tous les tickets' : 'Mes tickets';

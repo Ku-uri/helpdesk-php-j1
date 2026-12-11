@@ -17,4 +17,17 @@ class Flash {
 
         return $messages;
     }
+
+    public static function keepForm(array $errors, array $old): void {
+        Auth::startSession();
+        $_SESSION['form'] = ['errors' => $errors, 'old' => $old];
+    }
+
+    public static function pullForm(): array {
+        Auth::startSession();
+        $form = $_SESSION['form'] ?? ['errors' => [], 'old' => []];
+        unset($_SESSION['form']);
+
+        return $form;
+    }
 }
